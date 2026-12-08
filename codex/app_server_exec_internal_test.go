@@ -437,6 +437,30 @@ func TestSubmitAskUserResponseRespondsToRequestUserInput(t *testing.T) {
 	}
 }
 
+func TestUnmarshalAgentMessageItemPreservesAsyncQuestions(t *testing.T) {
+	event, err := parseThreadEvent(`{"type":"item.completed","item":{"id":"call-async","type":"agentMessage","text":"Pick one?\n- A\n- B","delivery":"async","questions":[{"title":"Pick one?","options":["A","B"]}]}}`)
+	if err != nil {
+		t.Fatalf("parseThreadEvent returned error: %v", err)
+	}
+	completed, ok := event.(*types.ItemCompletedEvent)
+	if !ok {
+		t.Fatalf("event has type %T, want *types.ItemCompletedEvent", event)
+	}
+	message, ok := completed.Item.(*types.AgentMessageItem)
+	if !ok {
+		t.Fatalf("item has type %T, want *types.AgentMessageItem", completed.Item)
+	}
+	if message.Delivery != "async" {
+		t.Fatalf("delivery = %q, want async", message.Delivery)
+	}
+	if len(message.Questions) != 1 || message.Questions[0].Title != "Pick one?" {
+		t.Fatalf("questions = %#v", message.Questions)
+	}
+	if !reflect.DeepEqual(message.Questions[0].Options, []string{"A", "B"}) {
+		t.Fatalf("options = %#v, want [A B]", message.Questions[0].Options)
+	}
+}
+
 func TestGoalContinuationIgnoresOtherThreadTurnBeforeOwnTurn(t *testing.T) {
 	exec := NewAppServerExec("", nil, nil, types.ClientInfo{}, "", "")
 	sub := make(chan appEvent, 8)

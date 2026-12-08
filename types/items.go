@@ -228,6 +228,16 @@ type AgentMessageItem struct {
 	Type string `json:"type"`
 	// Text is either natural-language text or JSON when structured output is requested
 	Text string `json:"text"`
+	// Delivery identifies whether the message is delivered asynchronously.
+	Delivery string `json:"delivery,omitempty"`
+	// Questions carries structured questions attached to asynchronous messages.
+	Questions []AsyncUserInputQuestion `json:"questions,omitempty"`
+}
+
+// AsyncUserInputQuestion describes a structured question in an asynchronous agent message.
+type AsyncUserInputQuestion struct {
+	Title   string   `json:"title"`
+	Options []string `json:"options,omitempty"`
 }
 
 // GetType returns the item type discriminator.

@@ -229,6 +229,8 @@ type (
 	AskUserResponse = types.AskUserResponse
 	// AskUserHandler handles request_user_input requests from the app server.
 	AskUserHandler = types.AskUserHandler
+	// AsyncUserInputQuestion describes a structured question attached to an asynchronous message.
+	AsyncUserInputQuestion = types.AsyncUserInputQuestion
 	// ModelListParams configures model catalog queries.
 	ModelListParams = types.ModelListParams
 	// ModelListResponse contains paginated model catalog results.
